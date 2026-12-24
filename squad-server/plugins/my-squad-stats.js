@@ -9,7 +9,7 @@ import fs from 'fs';
 
 import BasePlugin from './base-plugin.js';
 
-const currentVersion = 'v6.0.4';
+const currentVersion = 'v6.0.5';
 // The newer version downloaded into the plugin file, which loads at the next
 // restart
 let updated = null;
