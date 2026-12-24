@@ -234,19 +234,19 @@ export default class MySquadStats extends BasePlugin {
   }
 
   async unmount() {
-    this.server.removeEventListener(`CHAT_COMMAND:mss`, this.onChatCommand);
-    this.server.removeEventListener(`CHAT_COMMAND:stats`, this.onChatCommand);
-    this.server.removeEventListener('ROUND_ENDED', this.onRoundEnded);
-    this.server.removeEventListener('NEW_GAME', this.onNewGame);
-    this.server.removeEventListener('PLAYER_CONNECTED', this.onPlayerConnected);
-    this.server.removeEventListener('PLAYER_WOUNDED', this.onPlayerWounded);
-    this.server.removeEventListener('PLAYER_DIED', this.onPlayerDied);
-    this.server.removeEventListener('PLAYER_REVIVED', this.onPlayerRevived);
-    this.server.removeEventListener('PLAYER_WOUNDED', this.killstreakWounded);
-    this.server.removeEventListener('PLAYER_DIED', this.killstreakDied);
-    this.server.removeEventListener('ROUND_ENDED', this.killstreakRoundEnded);
-    this.server.removeEventListener('NEW_GAME', this.killstreakNewGame);
-    this.server.removeEventListener(
+    this.server.removeListener(`CHAT_COMMAND:mss`, this.onChatCommand);
+    this.server.removeListener(`CHAT_COMMAND:stats`, this.onChatCommand);
+    this.server.removeListener('ROUND_ENDED', this.onRoundEnded);
+    this.server.removeListener('NEW_GAME', this.onNewGame);
+    this.server.removeListener('PLAYER_CONNECTED', this.onPlayerConnected);
+    this.server.removeListener('PLAYER_WOUNDED', this.onPlayerWounded);
+    this.server.removeListener('PLAYER_DIED', this.onPlayerDied);
+    this.server.removeListener('PLAYER_REVIVED', this.onPlayerRevived);
+    this.server.removeListener('PLAYER_WOUNDED', this.killstreakWounded);
+    this.server.removeListener('PLAYER_DIED', this.killstreakDied);
+    this.server.removeListener('ROUND_ENDED', this.killstreakRoundEnded);
+    this.server.removeListener('NEW_GAME', this.killstreakNewGame);
+    this.server.removeListener(
       'PLAYER_DISCONNECTED',
       this.killstreakDisconnected
     );
