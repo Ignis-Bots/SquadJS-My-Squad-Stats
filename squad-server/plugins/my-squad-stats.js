@@ -9,7 +9,7 @@ import fs from 'fs';
 
 import BasePlugin from './base-plugin.js';
 
-const currentVersion = 'v6.0.5';
+const currentVersion = 'v6.0.6';
 // The newer version downloaded into the plugin file, which loads at the next
 // restart
 let updated = null;
@@ -1668,6 +1668,25 @@ function matchFrom(response) {
   return match && typeof match === 'object' && match.id ? match : null;
 }
 
+// Whether two layer classnames name the same layer. A match has the classname
+// from the game log, while the layer SquadJS gives at mount has the one from
+// its layer list, and these can shorten the map's name differently: the game
+// logs Oskil_Invasion_v1, and the list has OskilRiver_Invasion_v1. So the map
+// parts (up to the first _) may differ when one begins with the other. The
+// rest, the gamemode and version, must be the same.
+function isSameLayer(classname, otherClassname) {
+  if (classname === otherClassname) return true;
+  const [map, ...rest] = String(classname).split('_');
+  const [otherMap, ...otherRest] = String(otherClassname).split('_');
+  return (
+    map !== '' &&
+    otherMap !== '' &&
+    rest.length > 0 &&
+    rest.join('_') === otherRest.join('_') &&
+    (map.startsWith(otherMap) || otherMap.startsWith(map))
+  );
+}
+
 // Whether a match can be the match of the game that started at gameStartTime
 // on the layer gameLayerClassname: it is on that layer, and it started at
 // most MATCH_START_SLACK before or after the game. What is not known is not
@@ -1678,7 +1697,7 @@ function isMatchOfGame(match, gameStartTime, gameLayerClassname) {
   if (
     gameLayerClassname &&
     match.layerClassname &&
-    match.layerClassname !== gameLayerClassname
+    !isSameLayer(match.layerClassname, gameLayerClassname)
   ) {
     return false;
   }
