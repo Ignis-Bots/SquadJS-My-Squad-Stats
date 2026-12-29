@@ -20,6 +20,7 @@
 ## What it do?
 
 - This sends your Players Statistics, such as Kills, Deaths, Revives, etc. to MySquadStats so that players can see a better totality of their Stats across multiple Servers.
+- It also sends the version of this plugin and of SquadJS, so that we can tell you when your Server needs an update.
 
 ## Pre-requesites
 

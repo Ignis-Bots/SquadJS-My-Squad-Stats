@@ -9,7 +9,10 @@ import fs from 'fs';
 
 import BasePlugin from './base-plugin.js';
 
-const currentVersion = 'v6.0.6';
+const currentVersion = 'v6.0.7';
+// The version of SquadJS that is running, such as 5.0.0, read at mount, or
+// null when it is not known (see readSquadJSVersion)
+let squadjsVersion = null;
 // The newer version downloaded into the plugin file, which loads at the next
 // restart
 let updated = null;
@@ -138,11 +141,14 @@ export default class MySquadStats extends BasePlugin {
     // the match checks below see the round ends among them
     this.takeLegacyRetryFiles();
 
+    squadjsVersion = await readSquadJSVersion();
+
     // Post Request to create Server in API
     let dataType = 'servers';
     const serverData = {
       name: this.server.serverName,
       version: currentVersion,
+      squadjsVersion,
     };
     const response = await postDataToAPI(
       dataType,
@@ -1225,6 +1231,7 @@ export default class MySquadStats extends BasePlugin {
     const serverData = {
       name: this.server.serverName,
       version: currentVersion,
+      squadjsVersion,
     };
     const serverResponse = await postDataToAPI(
       dataType,
@@ -1629,6 +1636,18 @@ export default class MySquadStats extends BasePlugin {
     } else {
       return null;
     }
+  }
+}
+
+// SquadJS's version, as SquadJS read it from its package.json when it started.
+// Imported here, as a modified SquadJS may not have it, which must not keep
+// the plugin from loading.
+async function readSquadJSVersion() {
+  try {
+    const { SQUADJS_VERSION } = await import('../utils/constants.js');
+    return typeof SQUADJS_VERSION === 'string' ? SQUADJS_VERSION : null;
+  } catch {
+    return null;
   }
 }
 
@@ -2139,9 +2158,14 @@ function earlierMatchWindow(earlier, requests) {
 // - earlier: an earlier game's match left open, for an event in the time it
 //   covers (see earlierMatchWindow). Its round end then counts the event,
 //   whether or not a newer match has closed it by then.
+// A saved POST /servers is sent with the versions running now: the plugin or
+// SquadJS may have been updated since it was saved.
 // The saved request itself is not changed.
 function dataToSend(request, replayedMatch, gameMatch, earlier) {
   const data = request.data;
+  if (request.dataType === 'servers' && data && typeof data === 'object') {
+    return { ...data, version: currentVersion, squadjsVersion };
+  }
   if (
     !EVENT_DATA_TYPES.includes(request.dataType) ||
     !data ||
